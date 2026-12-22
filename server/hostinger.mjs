@@ -30,3 +30,4 @@ function botLock() { const dir = process.env.BOT_SESSION_DIR ? path.dirname(proc
 function startBot() { if (!botLock()) { console.log("[hostinger] bot already running in another instance"); return; } console.log("[hostinger] starting WhatsApp bot (dry-run=" + process.env.BOT_DRY_RUN + ")"); bot = spawn(node, [entry.tsx, "bot/index.ts"], { stdio: "inherit", env: process.env, cwd: root }); bot.on("exit", (code) => { console.error("[hostinger] bot exited with " + code + ", restarting in 60s"); setTimeout(startBot, 60000); }); }
 setTimeout(startBot, 8000);
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { if (bot) bot.kill(sig); server.close(); });
+process.on("uncaughtException", (e) => console.error("[hostinger] uncaught", e.message));
